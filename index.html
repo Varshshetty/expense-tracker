@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ledger — Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="ledger">
+    <header class="ledger__header">
+      <h1 class="ledger__title">Ledger</h1>
+      <p class="ledger__tag">a running record of what comes in and what goes out</p>
+    </header>
+
+    <section class="summary">
+      <div class="summary__item summary__item--balance">
+        <span class="summary__label">Balance</span>
+        <span class="summary__value" id="balance">₹0.00</span>
+      </div>
+      <div class="summary__item">
+        <span class="summary__label">Income</span>
+        <span class="summary__value summary__value--income" id="totalIncome">₹0.00</span>
+      </div>
+      <div class="summary__item">
+        <span class="summary__label">Expense</span>
+        <span class="summary__value summary__value--expense" id="totalExpense">₹0.00</span>
+      </div>
+    </section>
+
+    <div class="perforation" aria-hidden="true"></div>
+
+    <form class="entry-form" id="entryForm">
+      <input
+        type="text"
+        id="description"
+        class="entry-form__input entry-form__input--desc"
+        placeholder="What was it for?"
+        autocomplete="off"
+        required
+      />
+      <input
+        type="number"
+        id="amount"
+        class="entry-form__input entry-form__input--amount"
+        placeholder="Amount"
+        step="0.01"
+        required
+      />
+      <div class="entry-form__type" role="radiogroup" aria-label="Transaction type">
+        <button type="button" class="type-btn type-btn--income active" data-type="income">Income</button>
+        <button type="button" class="type-btn type-btn--expense" data-type="expense">Expense</button>
+      </div>
+      <button type="submit" class="entry-form__submit">Add entry</button>
+    </form>
+
+    <p class="status" id="status"></p>
+
+    <section class="entries">
+      <div class="entries__head">
+        <span>Description</span>
+        <span>Amount</span>
+        <span></span>
+      </div>
+      <ul class="entries__list" id="entriesList"></ul>
+      <p class="entries__empty" id="emptyState">No entries yet — add your first one above.</p>
+    </section>
+
+    <footer class="ledger__footer">
+      <span id="entryCount">0 entries</span>
+      <button class="clear-btn" id="clearBtn">Clear all</button>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
