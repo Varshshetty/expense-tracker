@@ -5,6 +5,7 @@ const STORAGE_KEY = "ledger-entries";
 const entryForm = document.getElementById("entryForm");
 const descriptionInput = document.getElementById("description");
 const amountInput = document.getElementById("amount");
+const categoryInput = document.getElementById("category");
 const typeButtons = document.querySelectorAll(".type-btn");
 
 const balanceEl = document.getElementById("balance");
@@ -16,6 +17,18 @@ const emptyState = document.getElementById("emptyState");
 const entryCountEl = document.getElementById("entryCount");
 const statusEl = document.getElementById("status");
 const clearBtn = document.getElementById("clearBtn");
+
+const breakdownSection = document.getElementById("breakdownSection");
+const breakdownList = document.getElementById("breakdownList");
+
+const CATEGORY_COLORS = {
+  Food: "#c65d43",
+  Transport: "#c9973e",
+  Shopping: "#3f7d5c",
+  Bills: "#8a8175",
+  Entertainment: "#6a5acd",
+  Other: "#8a8175",
+};
 
 let currentType = "income"; // matches the button marked "active" in the HTML
 
@@ -67,7 +80,7 @@ function render() {
     const signedAmount = isIncome ? entry.amount : -entry.amount;
 
     li.innerHTML = `
-      <span class="entry__desc">${escapeHtml(entry.description)}</span>
+      <span class="entry__desc">${escapeHtml(entry.description)} <span class="entry__category">${escapeHtml(entry.category || "Other")}</span></span>
       <span class="entry__amount ${isIncome ? "entry__amount--income" : "entry__amount--expense"}">${formatMoney(signedAmount)}</span>
       <button class="entry__delete" data-id="${entry.id}" aria-label="Delete this entry">\u2715</button>
     `;
@@ -76,6 +89,7 @@ function render() {
   });
 
   updateSummary();
+  updateBreakdown();
   entryCountEl.textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
 }
 
@@ -93,6 +107,52 @@ function updateSummary() {
   balanceEl.textContent = formatMoney(balance);
   totalIncomeEl.textContent = formatMoney(totalIncome);
   totalExpenseEl.textContent = formatMoney(totalExpense);
+}
+
+// ---------- Totals by category ----------
+
+function updateBreakdown() {
+  const expenses = entries.filter((e) => e.type === "expense");
+
+  if (expenses.length === 0) {
+    breakdownSection.hidden = true;
+    return;
+  }
+
+  // Group expenses by category and sum their amounts
+  const totalsByCategory = {};
+  expenses.forEach((e) => {
+    const cat = e.category || "Other";
+    totalsByCategory[cat] = (totalsByCategory[cat] || 0) + e.amount;
+  });
+
+  const grandTotal = Object.values(totalsByCategory).reduce((a, b) => a + b, 0);
+
+  // Sort categories from biggest spend to smallest
+  const sortedCategories = Object.entries(totalsByCategory).sort((a, b) => b[1] - a[1]);
+
+  breakdownList.innerHTML = sortedCategories
+    .map(([category, amount]) => {
+      const percent = grandTotal > 0 ? Math.round((amount / grandTotal) * 100) : 0;
+      const color = CATEGORY_COLORS[category] || CATEGORY_COLORS.Other;
+      return `
+        <div class="breakdown__row">
+          <div class="breakdown__row-top">
+            <span class="breakdown__category">
+              <span class="breakdown__dot" style="background:${color}"></span>
+              ${escapeHtml(category)}
+            </span>
+            <span class="breakdown__amount">${formatMoney(amount)}</span>
+          </div>
+          <div class="breakdown__bar-track">
+            <div class="breakdown__bar-fill" style="width:${percent}%; background:${color}"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  breakdownSection.hidden = false;
 }
 
 // ---------- Type toggle (Income / Expense) ----------
@@ -128,6 +188,7 @@ entryForm.addEventListener("submit", (event) => {
     description,
     amount,
     type: currentType,
+    category: categoryInput.value,
     createdAt: Date.now(),
   };
 

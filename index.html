@@ -50,6 +50,14 @@
         step="0.01"
         required
       />
+      <select id="category" class="entry-form__input entry-form__input--category">
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Bills">Bills</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Other" selected>Other</option>
+      </select>
       <div class="entry-form__type" role="radiogroup" aria-label="Transaction type">
         <button type="button" class="type-btn type-btn--income active" data-type="income">Income</button>
         <button type="button" class="type-btn type-btn--expense" data-type="expense">Expense</button>
@@ -58,6 +66,11 @@
     </form>
 
     <p class="status" id="status"></p>
+
+    <section class="breakdown" id="breakdownSection" hidden>
+      <h2 class="breakdown__title">Expenses by category</h2>
+      <div class="breakdown__list" id="breakdownList"></div>
+    </section>
 
     <section class="entries">
       <div class="entries__head">
