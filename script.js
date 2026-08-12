@@ -64,6 +64,46 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+// ---------- Delete confirmation modal ----------
+
+function confirmDelete(description, onConfirm) {
+  const overlay = document.createElement("div");
+  overlay.className = "confirm-overlay";
+  overlay.innerHTML = `
+    <div class="confirm-modal">
+      <p class="confirm-modal__title">Delete this entry?</p>
+      <p class="confirm-modal__desc">"${escapeHtml(description)}" will be removed for good.</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn confirm-btn--cancel">Cancel</button>
+        <button type="button" class="confirm-btn confirm-btn--delete">Delete</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  requestAnimationFrame(() => overlay.classList.add("is-open"));
+
+  const close = () => {
+    overlay.classList.remove("is-open");
+    overlay.classList.add("is-closing");
+    setTimeout(() => overlay.remove(), 180);
+  };
+
+  overlay.querySelector(".confirm-btn--cancel").addEventListener("click", close);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  overlay.querySelector(".confirm-btn--delete").addEventListener("click", () => {
+    onConfirm();
+    close();
+  });
+
+  const onKeydown = (e) => {
+    if (e.key === "Escape") close();
+  };
+  document.addEventListener("keydown", onKeydown, { once: true });
+}
+
 // ---------- Rendering ----------
 
 function render() {
@@ -206,9 +246,14 @@ entriesList.addEventListener("click", (event) => {
   const btn = event.target.closest(".entry__delete");
   if (!btn) return;
 
-  entries = entries.filter((e) => e.id !== btn.dataset.id);
-  saveEntries(entries);
-  render();
+  const entry = entries.find((e) => e.id === btn.dataset.id);
+  if (!entry) return;
+
+  confirmDelete(entry.description, () => {
+    entries = entries.filter((e) => e.id !== entry.id);
+    saveEntries(entries);
+    render();
+  });
 });
 
 // ---------- Clear all ----------

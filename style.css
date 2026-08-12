@@ -269,11 +269,33 @@ body {
   outline: 2px solid var(--gold);
 }
 
+/* ---------- Empty state ---------- */
+
 .entries__empty {
-  color: var(--ink-dim);
-  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 1.5rem 0;
+  gap: 0.3rem;
+  padding: 2.25rem 1rem;
+}
+
+.entries__empty[hidden] {
+  display: none;
+}
+
+.entries__empty-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.entries__empty-desc {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  max-width: 280px;
 }
 
 /* ---------- Breakdown by category ---------- */
@@ -361,6 +383,92 @@ body {
 
 .clear-btn:hover {
   color: var(--coral);
+}
+
+/* ---------- Delete confirmation modal ---------- */
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(38, 34, 32, 0.45);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 1000;
+  padding: 1rem;
+}
+.confirm-overlay.is-open {
+  opacity: 1;
+}
+.confirm-overlay.is-closing {
+  opacity: 0;
+}
+
+.confirm-modal {
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  padding: 1.5rem;
+  width: 300px;
+  max-width: 100%;
+  box-shadow: 0 12px 32px rgba(38, 34, 32, 0.25);
+  transform: scale(0.92) translateY(8px);
+  opacity: 0;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+  font-family: var(--font-mono);
+}
+.confirm-overlay.is-open .confirm-modal {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.confirm-modal__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+  color: var(--ink);
+}
+.confirm-modal__desc {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  margin-bottom: 1.25rem;
+  overflow-wrap: break-word;
+}
+
+.confirm-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.confirm-btn {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+.confirm-btn--cancel {
+  background: #fff;
+  border-color: var(--paper-line);
+  color: var(--ink-dim);
+}
+.confirm-btn--cancel:hover {
+  color: var(--ink);
+}
+.confirm-btn--delete {
+  background: var(--coral);
+  color: #fff;
+}
+.confirm-btn--delete:hover {
+  background: #b04e37;
+}
+.confirm-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 @media (max-width: 480px) {
