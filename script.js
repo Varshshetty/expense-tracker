@@ -17,6 +17,7 @@ const emptyState = document.getElementById("emptyState");
 const entryCountEl = document.getElementById("entryCount");
 const statusEl = document.getElementById("status");
 const clearBtn = document.getElementById("clearBtn");
+const exportBtn = document.getElementById("exportBtn");
 
 const breakdownSection = document.getElementById("breakdownSection");
 const breakdownList = document.getElementById("breakdownList");
@@ -266,6 +267,59 @@ clearBtn.addEventListener("click", () => {
   entries = [];
   saveEntries(entries);
   render();
+});
+
+// ---------- Export CSV ----------
+
+function csvEscape(value) {
+  const str = String(value ?? "");
+  if (/[",\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function entriesToCsv(list) {
+  const header = ["Date", "Description", "Category", "Type", "Amount"];
+  const sorted = [...list].sort((a, b) => b.createdAt - a.createdAt);
+
+  const rows = sorted.map((e) => {
+    const date = new Date(e.createdAt).toISOString().slice(0, 10);
+    return [
+      date,
+      e.description,
+      e.category || "Other",
+      e.type,
+      e.amount.toFixed(2),
+    ]
+      .map(csvEscape)
+      .join(",");
+  });
+
+  return [header.join(","), ...rows].join("\r\n");
+}
+
+function downloadCsv(csvString, filename) {
+  const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+exportBtn.addEventListener("click", () => {
+  if (entries.length === 0) {
+    statusEl.textContent = "No entries to export yet.";
+    return;
+  }
+
+  const csv = entriesToCsv(entries);
+  const today = new Date().toISOString().slice(0, 10);
+  downloadCsv(csv, `ledger-entries-${today}.csv`);
 });
 
 // ---------- Init ----------

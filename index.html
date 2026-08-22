@@ -79,15 +79,15 @@
         <span></span>
       </div>
       <ul class="entries__list" id="entriesList"></ul>
-      <div class="entries__empty" id="emptyState">
-        <p class="entries__empty-title">Nothing logged yet</p>
-        <p class="entries__empty-desc">Add your first income or expense above — it'll show up here.</p>
-      </div>
+      <p class="entries__empty" id="emptyState">No entries yet — add your first one above.</p>
     </section>
 
     <footer class="ledger__footer">
       <span id="entryCount">0 entries</span>
-      <button class="clear-btn" id="clearBtn">Clear all</button>
+      <div class="ledger__footer-actions">
+        <button class="export-btn" id="exportBtn">Export CSV</button>
+        <button class="clear-btn" id="clearBtn">Clear all</button>
+      </div>
     </footer>
   </main>
 
